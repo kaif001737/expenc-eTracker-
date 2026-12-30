@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0712">
+    <title>Ummu Notes | Daily Expense Tracker</title>
+    <meta name="description" content="Ummu Notes — your mobile sticky-note expense book with automatic totals.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/aero-shards.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/star-border.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/target-cursor.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+
+<!-- =========================================================
+     AERO SHARDS BACKGROUND (React Bits)
+     ========================================================= -->
+<div id="aeroShardsBg" class="aero-shards-bg" aria-hidden="true"></div>
+
+<!-- =========================================================
+     MOBILE-FIRST APP SHELL
+     ========================================================= -->
+<div class="app-shell">
+
+    <!-- OFFICIAL HOME PAGE -->
+    <section class="home-page page-view is-active" id="homePage">
+        <nav class="home-navbar">
+            <div class="home-brand">
+                Ummu <span>Notes.</span>
+            </div>
+            <div class="home-nav-label">
+                EXPENSE TRACKER
+            </div>
+        </nav>
+
+        <main class="home-hero">
+            <div class="home-copy">
+                <div class="home-tag">
+                    ✦ LINE BY LINE • AUTO TOTAL
+                </div>
+
+                <h1 class="home-title">
+                    Every spend<br>
+                    on a <span>sticker.</span>
+                </h1>
+
+                <p class="home-description">
+                    Pick a date and write your daily expenses line by line. Ummu Notes calculates every total automatically on your weekly sticker wall.
+                </p>
+
+                <button
+                    class="home-start-btn cursor-target"
+                    id="openWorkspaceBtn"
+                    type="button"
+                    data-cursor-label="Open"
+                    data-star-border
+                    data-sb-color="#C084FC"
+                    data-sb-trail-color="#896ABD"
+                    data-sb-bg="#191029"
+                    data-sb-border="rgba(168, 85, 247, 0.45)"
+                    data-sb-duration="3.6"
+                    data-sb-radius="999"
+                    data-sb-thickness="1.5"
+                    data-sb-glow="0.75"
+                    data-sb-sparkle="true"
+                    data-sb-hover="lap"
+                >
+                    <span class="star-border__label">
+                        Open Ummu Notes
+                        <span aria-hidden="true">→</span>
+                    </span>
+                </button>
+
+                <div class="home-features">
+                    <span>✦ By date</span>
+                    <span>✦ Line-by-line notes</span>
+                    <span>✦ Auto total</span>
+                </div>
+            </div>
+
+            <div class="home-preview" aria-hidden="true">
+                <div class="preview-note preview-note--one">
+                    <span class="note-pin"></span>
+                    <div class="preview-note__head">
+                        <span class="preview-note__title">Dec 30</span>
+                        <span class="preview-note__date">Wed</span>
+                    </div>
+                    <div class="preview-note__lines">
+                        <div><span>Milk</span><b>60</b></div>
+                        <div><span>Bread</span><b>45</b></div>
+                        <div><span>Eggs</span><b>145</b></div>
+                    </div>
+                    <div class="preview-note__total">
+                        <span>Total</span><strong>250</strong>
+                    </div>
+                </div>
+                <div class="preview-note preview-note--two">
+                    <span class="note-pin"></span>
+                    <div class="preview-note__head">
+                        <span class="preview-note__title">Dec 29</span>
+                        <span class="preview-note__date">Tue</span>
+                    </div>
+                    <div class="preview-note__lines">
+                        <div><span>Cab</span><b>320</b></div>
+                        <div><span>Metro</span><b>60</b></div>
+                    </div>
+                    <div class="preview-note__total">
+                        <span>Total</span><strong>380</strong>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="home-footer">
+            © 2026 Ummu Notes. Your mobile expense sticker board.
+        </footer>
+    </section>
+
+    <!-- EXPENSE STICKER WORKSPACE -->
+    <div id="workspacePage" class="workspace-page page-view" hidden>
+        <header class="app-header">
+            <div class="app-header__top">
+                <div class="app-header__brand">
+                    <span class="app-header__pin" aria-hidden="true">📌</span>
+                    <div>
+                        <h1 class="app-header__title">Ummu Notes</h1>
+                        <p class="app-header__tagline">
+                            <span class="hide-xs">Daily expenses</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="app-header__actions">
+                    <button class="icon-pill cursor-target" id="openDashboardBtn" type="button" data-cursor-label="Stats" aria-label="Open dashboard">▤ <span class="hide-xs">Dashboard</span></button>
+                    <button class="icon-pill cursor-target" id="backHomeBtn" type="button" data-cursor-label="Home" aria-label="Back to home">← <span class="hide-xs">Home</span></button>
+                </div>
+            </div>
+
+            <!-- STATS SUMMARY STRIP (Current Week) -->
+            <div class="stats-strip" aria-live="polite">
+                <div class="stat-card stat-card--accent">
+                    <span class="stat-card__label" id="wallWeekLabel">This Week</span>
+                    <strong class="stat-card__value" id="totalAmount">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card__label">Today</span>
+                    <strong class="stat-card__value" id="todayAmount">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card__label">Stickers</span>
+                    <strong class="stat-card__value" id="entryCount">0</strong>
+                </div>
+            </div>
+            <div class="week-banner" id="weekBanner">
+                <span id="weekRangeText">Current Week (Mon – Sun)</span>
+                <span class="week-banner__hint">Resets clean every Monday</span>
+            </div>
+        </header>
+
+        <!-- SEARCH & COLOR FILTER BAR -->
+        <div class="toolbar">
+            <div class="search-wrap" id="searchWrap">
+                <label class="search">
+                    <span aria-hidden="true">⌕</span>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        data-cursor-label="Search"
+                        placeholder="Search by date or item..."
+                        autocomplete="off"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="searchSuggestions"
+                    >
+                    <button class="search-clear cursor-target" id="searchClearBtn" type="button" data-cursor-label="Clear" aria-label="Clear search" hidden>✕</button>
+                </label>
+                <div class="search-suggestions" id="searchSuggestions" role="listbox" hidden></div>
+            </div>
+
+            <div class="toolbar__filters" id="colorFilters" role="tablist" aria-label="Filter by sticker color">
+                <button class="chip is-active" data-color="all" type="button">All</button>
+                <button class="chip" data-color="yellow" type="button"><span class="chip__dot"></span>Amber</button>
+                <button class="chip" data-color="mint" type="button"><span class="chip__dot"></span>Mint</button>
+                <button class="chip" data-color="blush" type="button"><span class="chip__dot"></span>Blush</button>
+                <button class="chip" data-color="sky" type="button"><span class="chip__dot"></span>Sky</button>
+                <button class="chip" data-color="lavender" type="button"><span class="chip__dot"></span>Lavender</button>
+                <button class="chip" data-color="peach" type="button"><span class="chip__dot"></span>Peach</button>
+            </div>
+        </div>
+
+        <!-- STICKER BOARD -->
+        <main class="board">
+            <div class="note-grid" id="noteGrid"></div>
+
+            <div class="empty-state" id="emptyState" hidden>
+                <div class="empty-state__icon" aria-hidden="true">📌</div>
+                <h2 class="empty-state__title" id="emptyStateTitle">No expenses yet</h2>
+                <p class="empty-state__body" id="emptyStateBody">
+                    Pick a date and write your expenses line by line.
+                </p>
+                <button
+                    class="empty-state__cta cursor-target"
+                    id="emptyStateBtn"
+                    type="button"
+                    data-cursor-label="Add"
+                    data-star-border
+                    data-sb-color="#C084FC"
+                    data-sb-trail-color="#896ABD"
+                    data-sb-bg="#191029"
+                    data-sb-border="rgba(168, 85, 247, 0.45)"
+                    data-sb-duration="3.8"
+                    data-sb-radius="999"
+                    data-sb-thickness="1.4"
+                    data-sb-glow="0.7"
+                    data-sb-hover="lap"
+                >
+                    <span class="star-border__label">+ Add Expense</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- FLOATING ACTION BUTTON (hidden when empty state is visible) -->
+        <div class="fab-bar" id="fabBar" hidden>
+            <button
+                class="fab-btn cursor-target"
+                id="newNoteBtn"
+                type="button"
+                data-cursor-label="Add"
+                data-star-border
+                data-sb-color="#FFFFFF"
+                data-sb-trail-color="#A855F7"
+                data-sb-bg="#22113a"
+                data-sb-border="rgba(192, 132, 252, 0.5)"
+                data-sb-duration="3.2"
+                data-sb-stars="2"
+                data-sb-radius="999"
+                data-sb-thickness="1.5"
+                data-sb-glow="0.8"
+                data-sb-sparkle="true"
+                data-sb-hover="lap"
+            >
+                <span class="star-border__label">
+                    <span aria-hidden="true">＋</span>
+                    Add Expense
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE EXPENSE DASHBOARD -->
+    <section id="dashboardPage" class="dashboard-page page-view" hidden>
+        <header class="app-header">
+            <div class="app-header__top">
+                <div class="app-header__brand">
+                    <span class="app-header__pin" aria-hidden="true">▤</span>
+                    <div>
+                        <h1 class="app-header__title">Dashboard</h1>
+                        <p class="app-header__tagline">
+                            <span class="hide-xs">Analytics &amp; reports</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="app-header__actions">
+                    <button class="icon-pill cursor-target" id="openArchiveFromDashBtn" type="button" data-cursor-label="Archive" aria-label="View all data">▤ <span class="hide-xs">View All Data</span><span class="show-xs">All</span></button>
+                    <button class="icon-pill cursor-target" id="backBoardBtn" type="button" data-cursor-label="Wall" aria-label="Back to wall">← <span class="hide-xs">Wall</span></button>
+                </div>
+            </div>
+
+            <!-- PERIOD TABS & NAVIGATION -->
+            <div class="dash-controls">
+                <div class="period-tabs" id="periodTabs" role="tablist" aria-label="Time period">
+                    <button class="period-tab is-active cursor-target" data-period="week" role="tab" aria-selected="true" data-cursor-label="Week" type="button">Weekly</button>
+                    <button class="period-tab cursor-target" data-period="month" role="tab" aria-selected="false" data-cursor-label="Month" type="button">Monthly</button>
+                    <button class="period-tab cursor-target" data-period="year" role="tab" aria-selected="false" data-cursor-label="Year" type="button">Yearly</button>
+                </div>
+
+                <div class="period-nav">
+                    <button class="period-nav__btn cursor-target" id="prevPeriodBtn" type="button" data-cursor-label="Prev" aria-label="Previous period">‹</button>
+                    <span class="period-nav__label" id="periodLabel">This Week</span>
+                    <button class="period-nav__btn cursor-target" id="nextPeriodBtn" type="button" data-cursor-label="Next" aria-label="Next period">›</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="dash-body">
+            <!-- KPI GRID -->
+            <div class="kpi-grid">
+                <div class="kpi-card kpi-card--accent cursor-target" data-cursor-label="Total">
+                    <span class="kpi-card__label" id="kpiTotalLabel">Period Total</span>
+                    <strong class="kpi-card__value" id="kpiTotalValue">0</strong>
+                    <span class="kpi-card__delta" id="kpiTotalDelta">—</span>
+                </div>
+                <div class="kpi-card cursor-target" data-cursor-label="Avg">
+                    <span class="kpi-card__label">Daily Avg</span>
+                    <strong class="kpi-card__value" id="kpiAvgValue">0</strong>
+                    <span class="kpi-card__meta" id="kpiAvgMeta">per active day</span>
+                </div>
+                <div class="kpi-card cursor-target" data-cursor-label="Peak">
+                    <span class="kpi-card__label">Highest Spend</span>
+                    <strong class="kpi-card__value" id="kpiPeakValue">0</strong>
+                    <span class="kpi-card__meta" id="kpiPeakMeta">No data</span>
+                </div>
+                <div class="kpi-card cursor-target" data-cursor-label="Count">
+                    <span class="kpi-card__label">Notes / Items</span>
+                    <strong class="kpi-card__value" id="kpiCountValue">0</strong>
+                    <span class="kpi-card__meta" id="kpiCountMeta">0 items</span>
+                </div>
+            </div>
+
+            <!-- CHARTS GRID -->
+            <div class="charts-grid">
+                <div class="chart-card chart-card--wide">
+                    <div class="chart-card__head">
+                        <div>
+                            <h2 class="chart-card__title" id="trendChartTitle">Spending Trend</h2>
+                            <p class="chart-card__sub" id="trendChartSub">Hover or tap any bar for exact total</p>
+                        </div>
+                        <div class="chart-toggle" id="chartTypeToggle">
+                            <button class="toggle-btn is-active cursor-target" data-chart-type="bar" data-cursor-label="Bar" type="button">Bar</button>
+                            <button class="toggle-btn cursor-target" data-chart-type="line" data-cursor-label="Line" type="button">Line</button>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card__head">
+                        <div>
+                            <h2 class="chart-card__title">By Color</h2>
+                            <p class="chart-card__sub">Share of period spend</p>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap chart-canvas-wrap--donut">
+                        <canvas id="colorChart"></canvas>
+                        <div class="donut-center" id="donutCenter">
+                            <span>TOTAL</span>
+                            <strong id="donutTotal">0</strong>
+                        </div>
+                    </div>
+                    <ul class="color-legend" id="colorLegend"></ul>
+                </div>
+            </div>
+
+            <!-- ANALYSIS & TOP SPENDS -->
+            <div class="analysis-grid">
+                <div class="chart-card">
+                    <div class="chart-card__head">
+                        <h2 class="chart-card__title">Top Notes</h2>
+                        <span class="chart-card__sub" id="topNotesCount">0 notes</span>
+                    </div>
+                    <ul class="rank-list" id="topNotesList"></ul>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card__head">
+                        <h2 class="chart-card__title">Top Items</h2>
+                        <span class="chart-card__sub" id="topItemsCount">0 items</span>
+                    </div>
+                    <ul class="rank-list" id="topItemsList"></ul>
+                </div>
+            </div>
+
+            <!-- QUICK SUMMARY INSIGHTS -->
+            <div class="chart-card">
+                <div class="chart-card__head">
+                    <h2 class="chart-card__title">Quick Analysis</h2>
+                </div>
+                <ul class="insight-list" id="insightList"></ul>
+            </div>
+
+            <!-- VIEW ALL DATA ARCHIVE CTA -->
+            <div class="archive-cta-card">
+                <div>
+                    <h2 class="chart-card__title">All Saved Stickers</h2>
+                    <p class="chart-card__sub" id="archiveCtaSub">Every weekly sticker stays safely archived here.</p>
+                </div>
+                <button
+                    class="archive-cta-btn cursor-target"
+                    id="openArchiveBtn"
+                    type="button"
+                    data-cursor-label="View All"
+                    data-star-border
+                    data-sb-color="#dcdce0"
+                    data-sb-trail-color="#A855F7"
+                    data-sb-bg="#191029"
+                    data-sb-border="rgba(192, 132, 252, 0.45)"
+                    data-sb-duration="3.4"
+                    data-sb-radius="999"
+                    data-sb-thickness="1.4"
+                    data-sb-glow="0.7"
+                    data-sb-hover="lap"
+                >
+                    <span class="star-border__label" id="openArchiveBtnLabel">View All Data →</span>
+                </button>
+            </div>
+        </main>
+    </section>
+
+    <!-- VIEW ALL DATA ARCHIVE PAGE -->
+    <section id="archivePage" class="archive-page page-view" hidden>
+        <header class="app-header">
+            <div class="app-header__top">
+                <div class="app-header__brand">
+                    <span class="app-header__pin" aria-hidden="true">🗂</span>
+                    <div>
+                        <h1 class="app-header__title">View All Data</h1>
+                        <p class="app-header__tagline">
+                            <span class="hide-xs">Complete saved archive</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="app-header__actions">
+                    <button class="icon-pill cursor-target" id="backDashFromArchiveBtn" type="button" data-cursor-label="Stats" aria-label="Back to dashboard">← <span class="hide-xs">Dashboard</span></button>
+                    <button class="icon-pill cursor-target" id="backWallFromArchiveBtn" type="button" data-cursor-label="Wall" aria-label="Back to wall">⌂ <span class="hide-xs">Wall</span></button>
+                </div>
+            </div>
+
+            <div class="stats-strip" aria-live="polite">
+                <div class="stat-card stat-card--accent">
+                    <span class="stat-card__label">All-Time</span>
+                    <strong class="stat-card__value" id="archiveTotalAmount">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card__label">Stickers</span>
+                    <strong class="stat-card__value" id="archiveStickerCount">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card__label">Weeks</span>
+                    <strong class="stat-card__value" id="archiveWeekCount">0</strong>
+                </div>
+            </div>
+        </header>
+
+        <div class="toolbar">
+            <div class="search-wrap" id="archiveSearchWrap">
+                <label class="search">
+                    <span aria-hidden="true">⌕</span>
+                    <input
+                        type="text"
+                        id="archiveSearchInput"
+                        data-cursor-label="Search"
+                        placeholder="Search date or item..."
+                        autocomplete="off"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="archiveSearchSuggestions"
+                    >
+                    <button class="search-clear cursor-target" id="archiveSearchClearBtn" type="button" data-cursor-label="Clear" aria-label="Clear search" hidden>✕</button>
+                </label>
+                <div class="search-suggestions" id="archiveSearchSuggestions" role="listbox" hidden></div>
+            </div>
+
+            <div class="toolbar__filters" id="archiveColorFilters" role="tablist" aria-label="Filter archive by sticker color">
+                <button class="chip is-active" data-color="all" type="button">All</button>
+                <button class="chip" data-color="yellow" type="button"><span class="chip__dot"></span>Amber</button>
+                <button class="chip" data-color="mint" type="button"><span class="chip__dot"></span>Mint</button>
+                <button class="chip" data-color="blush" type="button"><span class="chip__dot"></span>Blush</button>
+                <button class="chip" data-color="sky" type="button"><span class="chip__dot"></span>Sky</button>
+                <button class="chip" data-color="lavender" type="button"><span class="chip__dot"></span>Lavender</button>
+                <button class="chip" data-color="peach" type="button"><span class="chip__dot"></span>Peach</button>
+            </div>
+        </div>
+
+        <main class="board archive-board" id="archiveBoard">
+            <div id="archiveGroups"></div>
+            <div class="empty-state" id="archiveEmptyState" hidden>
+                <div class="empty-state__icon" aria-hidden="true">🗂</div>
+                <h2 class="empty-state__title">No saved data yet</h2>
+                <p class="empty-state__body">All stickers you create on the main wall will stay permanently saved here, grouped week by week.</p>
+            </div>
+        </main>
+    </section>
+
+</div>
+
+<!-- EXPENSE NOTE BOTTOM SHEET / MODAL -->
+<div class="modal-overlay" id="noteModalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+        <div class="modal__grabber" aria-hidden="true"></div>
+
+        <div class="modal__head">
+            <h2 class="modal__title" id="noteModalTitle">New expense note</h2>
+            <button class="icon-btn cursor-target" id="closeNoteModal" type="button" data-cursor-label="Close" aria-label="Close">✕</button>
+        </div>
+
+        <form id="noteForm" novalidate>
+            <div class="field">
+                <label for="noteDate">Date</label>
+                <input type="date" id="noteDate">
+            </div>
+
+            <div class="field">
+                <div class="field__head-line">
+                    <label for="noteLines">Expenses (one per line)</label>
+                    <span class="field__sub" id="liveItemCount">0 items</span>
+                </div>
+                <textarea
+                    id="noteLines"
+                    rows="5"
+                    maxlength="4000"
+                    placeholder="Milk 60&#10;Bus 25&#10;Lunch - 180.50&#10;Fruits: 120"
+                ></textarea>
+                <div class="live-total-bar">
+                    <span>Auto Total</span>
+                    <strong id="liveTotal">0</strong>
+                </div>
+            </div>
+
+            <div class="field">
+                <span class="field__label-static">Sticker Color</span>
+                <div class="swatch-picker" id="swatchPicker" role="radiogroup" aria-label="Sticker color">
+                    <button type="button" class="swatch" data-swatch="yellow" role="radio" aria-checked="true" aria-label="Amber"></button>
+                    <button type="button" class="swatch" data-swatch="mint" role="radio" aria-checked="false" aria-label="Mint"></button>
+                    <button type="button" class="swatch" data-swatch="blush" role="radio" aria-checked="false" aria-label="Blush"></button>
+                    <button type="button" class="swatch" data-swatch="sky" role="radio" aria-checked="false" aria-label="Sky"></button>
+                    <button type="button" class="swatch" data-swatch="lavender" role="radio" aria-checked="false" aria-label="Lavender"></button>
+                    <button type="button" class="swatch" data-swatch="peach" role="radio" aria-checked="false" aria-label="Peach"></button>
+                </div>
+            </div>
+
+            <div class="modal__actions">
+                <button type="button" class="btn-cancel cursor-target" id="cancelNoteBtn" data-cursor-label="Cancel">Cancel</button>
+                <button
+                    type="submit"
+                    class="btn-save cursor-target"
+                    id="saveNoteBtn"
+                    data-cursor-label="Save"
+                    data-star-border
+                    data-sb-color="#E9D5FF"
+                    data-sb-trail-color="#A855F7"
+                    data-sb-bg="#281247"
+                    data-sb-border="rgba(192, 132, 252, 0.55)"
+                    data-sb-duration="3"
+                    data-sb-radius="999"
+                    data-sb-thickness="1.4"
+                    data-sb-glow="0.75"
+                    data-sb-hover="lap"
+                >
+                    <span class="star-border__label" id="saveNoteLabel">Save Note</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-stack" id="toastStack" aria-live="assertive"></div>
+
+<script src="{{ url_for('static', filename='js/aero-shards.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/star-border.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/target-cursor.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
